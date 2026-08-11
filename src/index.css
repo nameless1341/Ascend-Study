@@ -1,0 +1,154 @@
+@import '@fontsource-variable/inter';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ----------------------------------------------------------------------------
+ *  Ascend Study — "Vision Glass" design tokens (port from Flutter app)
+ *  Light:  white@fillOpacity over warm-white gradient
+ *  Dark:   white@fillOpacity over deep navy gradient
+ *  Border/fill always white — only opacity changes per tier.
+ * --------------------------------------------------------------------------*/
+
+:root {
+  /* default accent glow = brand blue (overridden inline via --accent-glow) */
+  --accent-glow: rgba(138, 180, 255, 0.18);
+
+  color-scheme: light;
+  --ink-primary: #1c1c1e;
+  --ink-secondary: #6e6e73;
+  --bg-start: #f6f4f1;
+  --bg-end: #eaebf7;
+  --sidebar-surface: #ffffff;
+  --sidebar-active: #16171d;
+  --sidebar-inactive-icon: #9a9aa2;
+  --sidebar-inactive-label: #6e6e73;
+  --divider: rgba(255, 255, 255, 0.5);
+}
+
+html.dark {
+  color-scheme: dark;
+  --ink-primary: #f5f6fa;
+  --ink-secondary: #a1a5b5;
+  --bg-start: #0a0b10;
+  --bg-end: #11131c;
+  --sidebar-surface: #14151c;
+  --sidebar-active: #2a2c38;
+  --sidebar-inactive-icon: #6c6e7c;
+  --sidebar-inactive-label: #9297aa;
+  --divider: rgba(255, 255, 255, 0.08);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    font-family: 'Inter Variable', 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+    background-attachment: fixed;
+    color: var(--ink-primary);
+    font-feature-settings: 'cv11', 'ss01';
+    font-variation-settings: 'opsz' 32;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+ *  Glass card utility classes — three elevation tiers.
+ *  Apply per tier; accent glow is provided by inline --accent-glow
+ *  (falls back to brand blue at element scope).
+ * --------------------------------------------------------------------------*/
+@layer components {
+  .glass {
+    border-radius: theme('borderRadius.glass');
+    padding: 1.25rem; /* 20px — matches Flutter default EdgeInsets.all(20) */
+    position: relative;
+  }
+
+  .glass-primary {
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    background-color: rgba(255, 255, 255, 0.62);
+    border: 1.2px solid rgba(255, 255, 255, 0.9);
+    box-shadow: theme('boxShadow.glass-primary-light');
+  }
+  .glass-secondary {
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    background-color: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow: theme('boxShadow.glass-secondary-light');
+  }
+  .glass-subtle {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    background-color: rgba(255, 255, 255, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: theme('boxShadow.glass-subtle-light');
+  }
+
+  html.dark .glass-primary {
+    background-color: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: theme('boxShadow.glass-primary-dark');
+  }
+  html.dark .glass-secondary {
+    background-color: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: theme('boxShadow.glass-secondary-dark');
+  }
+  html.dark .glass-subtle {
+    background-color: rgba(255, 255, 255, 0.035);
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: theme('boxShadow.glass-subtle-dark');
+  }
+
+  /* Stat tile gradient (135deg pastel wash) */
+  .stat-gradient {
+    background-image: linear-gradient(135deg, var(--stat-base), var(--stat-base-dim));
+  }
+}
+
+/* ----------------------------------------------------------------------------
+ *  Shimmer overlay (used on splash logo)
+ * --------------------------------------------------------------------------*/
+@layer utilities {
+  .shimmer-overlay {
+    background: linear-gradient(
+      110deg,
+      transparent 25%,
+      rgba(255, 255, 255, 0.24) 50%,
+      transparent 75%
+    );
+    background-size: 200% 100%;
+    @apply animate-shimmer;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+ *  Route transitions — 1:1 with Flutter PageRouteBuilder fades.
+ *  splash → greeting: 500ms · greeting → app: 450ms (runs once on mount,
+ *  the route element persists across inner tab switches).
+ * --------------------------------------------------------------------------*/
+@keyframes route-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-route-fade {
+  animation: route-fade-in 500ms ease-out both;
+}
+
+.animate-route-fade-fast {
+  animation: route-fade-in 450ms ease-out both;
+}
